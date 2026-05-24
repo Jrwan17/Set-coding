@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Coding Adventure - เกมการศึกษาเรื่องการเขียนเซต</title>
+    <!-- Google Fonts: Mali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- AOS (Animate on Scroll) -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Mali', 'cursive', 'sans-serif'],
+                    },
+                    colors: {
+                        scratch: {
+                            blue: '#4C97FF',
+                            yellow: '#FFBF00',
+                            purple: '#9966FF',
+                            green: '#2ECC71',
+                            orange: '#FF8C1A',
+                            pink: '#FF6680',
+                            dark: '#282C34'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Kawaii Animations and Styles */
+        body {
+            font-family: 'Mali', cursive, sans-serif;
+            background-color: #E0F2FE;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 20px 20px;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism utility */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 4px solid #ffffff;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        /* Scratch Block Style */
+        .scratch-block {
+            border-radius: 12px;
+            border-left: 10px solid;
+            box-shadow: 0 4px 0px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+        }
+        .scratch-block:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px rgba(0,0,0,0.15);
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+        .floating {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Bounce Animation */
+        @keyframes bounce-kawaii {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .bounce-hover:hover {
+            animation: bounce-kawaii 0.6s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0F2FE;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9966FF;
+            border-radius: 99px;
+        }
+
+        /* Pin Input Styling */
+        .pin-input {
+            letter-spacing: 1.5em;
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        /* Certificate Print Styles */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-print-area, #certificate-print-area * {
+                visibility: visible;
+            }
+            #certificate-print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                background: white !important;
+                border: 15px double #9966FF !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between text-slate-800 p-2 sm:p-4">
+
+    <!-- Top Status Bar (Hidden on Splash/Login) -->
+    <div id="top-status-bar" class="w-full max-w-md glass-card rounded-2xl p-3 mb-3 flex justify-between items-center hidden transition-all duration-300">
+        <div class="flex items-center gap-2">
+            <div id="status-avatar" class="text-3xl bg-scratch-purple/20 p-1.5 rounded-full border-2 border-scratch-purple">🐱</div>
+            <div>
+                <div id="status-name" class="font-bold text-xs sm:text-sm text-slate-700 max-w-[120px] truncate">ผู้เล่นนิรนาม</div>
+                <div id="status-class" class="text-[10px] text-scratch-purple font-semibold">ม.4/1 เลขที่ 1</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 bg-scratch-yellow/20 px-2 py-1 rounded-full border border-scratch-yellow">
+                <span class="text-scratch-yellow"><i class="fa-solid fa-star"></i></span>
+                <span id="status-stars" class="font-bold text-xs sm:text-sm text-scratch-orange">0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-scratch-blue/20 px-2 py-1 rounded-full border border-scratch-blue">
+                <span class="text-scratch-blue text-xs font-bold">XP</span>
+                <span id="status-xp" class="font-bold text-xs sm:text-sm text-scratch-blue">0</span>
+            </div>
+            <!-- Admin Secret Access -->
+            <button onclick="showAdminAccess()" class="w-8 h-8 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-xs text-slate-500 hover:text-slate-700 transition" title="ครูผู้สอน">
+                <i class="fa-solid fa-user-shield"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <main id="app-viewport" class="w-full max-w-md flex-grow flex flex-col justify-center items-center relative overflow-y-auto pb-20">
+
+        <!-- ==================== SCREEN 1: SPLASH SCREEN ==================== -->
+        <section id="screen-splash" class="w-full flex flex-col items-center justify-center py-8 text-center">
+            <div class="floating mb-6">
+                <div class="relative inline-block">
+                    <!-- Kawaii Set Book & Gears Icon -->
+                    <span class="text-8xl">📚✨</span>
+                    <span class="absolute -top-2 -right-2 text-4xl animate-pulse">👾</span>
+                    <span class="absolute -bottom-2 -left-2 text-4xl animate-bounce">🤖</span>
+                </div>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-scratch-purple drop-shadow-md mb-2">Set Coding</h1>
+            <h2 class="text-xl sm:text-2xl font-bold text-scratch-blue mb-4">ตะลุยโลกคณิตศาสตร์ & เซต!</h2>
+            <p class="text-sm text-slate-500 mb-8 max-w-[280px]">เกมการศึกษาฝึกการเขียนเซตและสัญลักษณ์ ม.4 สนุกเข้าใจง่ายสไตล์โค้ดดิ้ง</p>
+            
+            <!-- Custom Cute Progress Bar -->
+            <div class="w-64 bg-slate-200 h-6 rounded-full overflow-hidden border-2 border-white shadow-inner mb-6 relative">
+                <div id="splash-progress" class="bg-gradient-to-r from-scratch-blue via-scratch-purple to-scratch-pink h-full w-0 transition-all duration-100 ease-out"></div>
+                <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">กำลังติดตั้งระบบ... <span id="progress-percent">0</span>%</div>
+            </div>
+            
+            <p class="text-xs text-slate-400">พัฒนาโดยผู้เชี่ยวชาญด้านเกมการศึกษา 🎮</p>
+        </section>
+
+
+        <!-- ==================== SCREEN 2: PIN CODE ENTRY ==================== -->
+        <section id="screen-pin" class="w-full glass-card rounded-3xl p-6 text-center hidden" data-aos="fade-up">
+            <div class="text-5xl mb-3">🔑</div>
+            <h3 class="text-xl font-bold text-scratch-purple mb-1">กรอกรหัสเข้าห้องเรียน</h3>
+            <p class="text-xs text-slate-500 mb-6">กรุณากรอกรหัสที่คุณครูแจ้งเพื่อเข้าสู่บทเรียนสุดสนุก</p>
+
+            <div class="mb-6">
+                <input type="password" id="classroom-pin" class="w-48 text-center text-2xl font-bold py-2 border-4 border-dashed border-scratch-blue rounded-2xl bg-sky-50 focus:outline-none focus:border-scratch-purple transition placeholder-slate-300" placeholder="••••" maxlength="4" inputmode="numeric">
+                <p class="text-[11px] text-slate-400 mt-2">💡 คำใบ้จากผู้พัฒนา: รหัสผ่านคือ <span class="font-bold text-scratch-orange">1234</span></p>
+            </div>
+
+            <button onclick="verifyPinCode()" class="w-full py-3 bg-scratch-green hover:bg-emerald-500 text-white font-bold rounded-2xl shadow-lg border-b-4 border-emerald-700 transition transform active:scale-95 text-lg">
+                <i class="fa-solid fa-circle-check mr-2"></i>ยืนยันรหัสผ่าน
+            </button>
+        </section>
+
+
+        <!-- ==================== SCREEN 3: REGISTRATION ==================== -->
+        <section id="screen-register" class="w-full glass-card rounded-3xl p-6 hidden" data-aos="zoom-in">
+            <h3 class="text-xl font-bold text-scratch-purple text-center mb-1">สร้างโปรไฟล์สุดเท่!</h3>
+            <p class="text-xs text-slate-500 text-center mb-6">เลือกตัวละครและระบุข้อมูลของตัวเองเพื่อสะสมดาว</p>
+
+            <!-- Avatar Selection Grid -->
+            <label class="block text-xs font-bold text-slate-600 mb-2 text-center">เลือกตัวละครอวาตาร์ของคุณ</label>
+            <div class="grid grid-cols-4 gap-3 mb-6">
+                <div onclick="selectAvatar('🐱', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95 selected border-scratch-purple bg-purple-50">🐱</div>
+                <div onclick="selectAvatar('🤖', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">🤖</div>
+                <div onclick="selectAvatar('👦', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">👦</div>
+                <div onclick="selectAvatar('👧', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">👧</div>
+                <div onclick="selectAvatar('🦖', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">🦖</div>
+                <div onclick="selectAvatar('🦄', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">🦄</div>
+                <div onclick="selectAvatar('🦊', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">🦊</div>
+                <div onclick="selectAvatar('👽', this)" class="avatar-option p-2 bg-slate-100 border-4 border-transparent rounded-2xl text-4xl text-center cursor-pointer transition transform hover:scale-105 active:scale-95">👽</div>
+            </div>
+
+            <!-- Profile Info Form -->
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">ชื่อ - นามสกุล</label>
+                    <input type="text" id="reg-name" class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-scratch-purple text-sm" placeholder="เด็กหญิง ใจดี มีสุข">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">ชั้นมัธยมศึกษา</label>
+                        <select id="reg-class" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-scratch-purple text-sm">
+                            <option value="ม.4/1">ม.4/1</option>
+                            <option value="ม.4/2">ม.4/2</option>
+                            <option value="ม.4/3">ม.4/3</option>
+                            <option value="ม.4/4">ม.4/4</option>
+                            <option value="ม.4/5">ม.4/5</option>
+                            <option value="ม.4/6">ม.4/6</option>
+                            <option value="ม.4/7">ม.4/7</option>
+                            <option value="ม.4/8">ม.4/8</option>
+                            <option value="ม.4/9">ม.4/9</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">เลขที่</label>
+                        <input type="number" id="reg-no" min="1" max="50" class="w-full px-4 py-2 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-scratch-purple text-sm" placeholder="1">
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="submitRegister()" class="w-full py-3 bg-scratch-blue hover:bg-sky-500 text-white font-bold rounded-2xl shadow-lg border-b-4 border-sky-700 transition transform active:scale-95 text-lg">
+                <i class="fa-solid fa-gamepad mr-2"></i>เริ่มตะลุยดินแดนเซต!
+            </button>
+        </section>
+
+
+        <!-- ==================== SCREEN 4: DASHBOARD ==================== -->
+        <section id="screen-dashboard" class="w-full space-y-4 hidden">
+            <!-- Student Header Badge -->
+            <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400">ยินดีต้อนรับกลับมา!</span>
+                    <h3 id="dash-welcome-name" class="text-lg font-bold text-slate-700">น้องใจดี</h3>
+                </div>
+                <div class="text-right">
+                    <span id="dash-badge-rank" class="inline-block bg-scratch-purple text-white text-[10px] px-2 py-1 rounded-full font-bold">ยศ: บรอนซ์ 🥉</span>
+                </div>
+            </div>
+
+            <!-- Mission Banner -->
+            <div class="bg-gradient-to-r from-scratch-purple to-scratch-pink rounded-2xl p-4 text-white shadow-md relative overflow-hidden">
+                <div class="relative z-10 max-w-[70%]">
+                    <h4 class="font-bold text-sm mb-1">🎮 ภารกิจวันนี้</h4>
+                    <p class="text-[11px] opacity-90">เล่นมินิเกมให้ครบทั้ง 4 ด่านเพื่อสะสมแต้ม จากนั้นลุยทำแบบทดสอบเพื่อรับเกียรติตอนท้าย!</p>
+                </div>
+                <span class="absolute -right-2 -bottom-4 text-7xl opacity-30 transform rotate-12">🏆</span>
+            </div>
+
+            <!-- Mini Games Selection -->
+            <div>
+                <h4 class="font-bold text-slate-700 mb-3 text-sm flex items-center justify-between">
+                    <span>👾 มินิเกมฝึกสมอง (เก็บดาว)</span>
+                    <span class="text-[11px] text-scratch-blue font-bold">ด่านละ 10 ดาว</span>
+                </h4>
+                
+                <div class="grid grid-cols-1 gap-3">
+                    <!-- Game 1 Card -->
+                    <div onclick="startMiniGame(1)" class="scratch-block bg-sky-50 hover:bg-sky-100 border-scratch-blue p-4 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl bg-scratch-blue/20 p-2 rounded-xl text-scratch-blue">🔍</span>
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-700">ด่าน 1: ตรวจสอบเซตหรือไม่?</h5>
+                                <p class="text-[10px] text-slate-500">ทบทวนนิยาม: แบบไหนที่เป็นเซตแน่แท้?</p>
+                            </div>
+                        </div>
+                        <span id="badge-game1" class="text-xs bg-slate-200 text-slate-500 font-bold px-2 py-1 rounded-full">ยังไม่ทำ</span>
+                    </div>
+
+                    <!-- Game 2 Card -->
+                    <div onclick="startMiniGame(2)" class="scratch-block bg-yellow-50 hover:bg-yellow-100 border-scratch-yellow p-4 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl bg-scratch-yellow/20 p-2 rounded-xl text-scratch-orange">✏️</span>
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-700">ด่าน 2: แจกแจงสมาชิกเซต</h5>
+                                <p class="text-[10px] text-slate-500">แปลงเซตแบบบอกเงื่อนไขเป็นแจกแจง</p>
+                            </div>
+                        </div>
+                        <span id="badge-game2" class="text-xs bg-slate-200 text-slate-500 font-bold px-2 py-1 rounded-full">ยังไม่ทำ</span>
+                    </div>
+
+                    <!-- Game 3 Card -->
+                    <div onclick="startMiniGame(3)" class="scratch-block bg-purple-50 hover:bg-purple-100 border-scratch-purple p-4 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl bg-scratch-purple/20 p-2 rounded-xl text-scratch-purple">🧩</span>
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-700">ด่าน 3: จับคู่เงื่อนไขสุดอลวน</h5>
+                                <p class="text-[10px] text-slate-500">ลากจับคู่ความสัมพันธ์ของรูปแบบเซต</p>
+                            </div>
+                        </div>
+                        <span id="badge-game3" class="text-xs bg-slate-200 text-slate-500 font-bold px-2 py-1 rounded-full">ยังไม่ทำ</span>
+                    </div>
+
+                    <!-- Game 4 Card -->
+                    <div onclick="startMiniGame(4)" class="scratch-block bg-emerald-50 hover:bg-emerald-100 border-scratch-green p-4 flex items-center justify-between cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl bg-scratch-green/20 p-2 rounded-xl text-scratch-green">🤖</span>
+                            <div>
+                                <h5 class="font-bold text-sm text-slate-700">ด่าน 4: หุ่นยนต์ตะลุยเซต (∈)</h5>
+                                <p class="text-[10px] text-slate-500">ป้อนคำสั่งทิศทางพาหุ่นยนต์หาสมาชิกเซต</p>
+                            </div>
+                        </div>
+                        <span id="badge-game4" class="text-xs bg-slate-200 text-slate-500 font-bold px-2 py-1 rounded-full">ยังไม่ทำ</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Post-Test & Certificate Card -->
+            <div class="bg-gradient-to-r from-orange-400 to-amber-500 rounded-2xl p-4 text-white shadow-lg flex items-center justify-between">
+                <div>
+                    <h4 class="font-bold text-sm">📝 แบบทดสอบหลังเรียน 10 ข้อ</h4>
+                    <p class="text-[10px] opacity-90">ทำคะแนนให้ดีเพื่อปลดล็อกใบประกาศนียบัตรทองคำ!</p>
+                </div>
+                <button onclick="startPostTest()" class="bg-white text-amber-600 px-3 py-2 rounded-xl font-bold text-xs shadow hover:bg-orange-50 transition active:scale-95">
+                    ทำแบบทดสอบ 🚀
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: MINI GAME 1 (Checking Set) ==================== -->
+        <section id="screen-game-1" class="w-full glass-card rounded-3xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-bold text-scratch-blue"><i class="fa-solid fa-gamepad"></i> ด่าน 1: ตรวจสอบการเป็นเซต</span>
+                <button onclick="backToDashboard()" class="text-xs font-bold text-rose-500 hover:text-rose-600"><i class="fa-solid fa-right-from-bracket"></i> ยอมแพ้</button>
+            </div>
+
+            <!-- Quiz Content wrapper -->
+            <div class="bg-sky-50 rounded-2xl p-4 text-center border-2 border-scratch-blue mb-4">
+                <span class="text-4xl block mb-2">💡</span>
+                <p class="text-xs text-slate-400 mb-1">กลุ่มข้อความนี้เป็นเซตหรือไม่?</p>
+                <h4 id="g1-question" class="text-base sm:text-lg font-bold text-slate-700">"กลุ่มของภาพยนตร์ที่สนุกที่สุด"</h4>
+            </div>
+
+            <!-- Progress mini bar -->
+            <div class="flex justify-between text-xs text-slate-400 mb-4">
+                <span>ข้อที่ <span id="g1-current-q" class="font-bold text-scratch-blue">1</span> จาก 5</span>
+                <span>คะแนนสะสมด่านนี้: <span id="g1-score" class="font-bold text-scratch-green">0</span></span>
+            </div>
+
+            <!-- Option Buttons (Yes/No) -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="submitGame1Answer(true)" class="py-4 bg-scratch-green hover:bg-emerald-500 text-white font-bold rounded-2xl border-b-4 border-emerald-700 shadow-md text-base transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">🟢 เป็นเซต</span>
+                    <span class="text-[10px] font-normal opacity-90">ชัดเจน แน่นอน ไม่ใช่เรื่องส่วนตัว</span>
+                </button>
+                <button onclick="submitGame1Answer(false)" class="py-4 bg-scratch-pink hover:bg-rose-500 text-white font-bold rounded-2xl border-b-4 border-rose-700 shadow-md text-base transition transform active:scale-95 flex flex-col items-center">
+                    <span class="text-2xl mb-1">🔴 ไม่เป็นเซต</span>
+                    <span class="text-[10px] font-normal opacity-90">มีความคิดเห็นส่วนตัวมาเกี่ยวข้อง</span>
+                </button>
+            </div>
+            
+            <p class="text-[10px] text-slate-400 text-center mt-6">เซต (Set) คือ กลุ่มของสิ่งต่าง ๆ ที่เรารู้สึกแน่นอนว่าอะไรอยู่ในกลุ่มบ้าง โดยไม่มีความคิดเห็นส่วนตัว</p>
+        </section>
+
+
+        <!-- ==================== SCREEN: MINI GAME 2 (Tabulation Method) ==================== -->
+        <section id="screen-game-2" class="w-full glass-card rounded-3xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-bold text-scratch-yellow"><i class="fa-solid fa-gamepad"></i> ด่าน 2: เขียนแจกแจงสมาชิก</span>
+                <button onclick="backToDashboard()" class="text-xs font-bold text-rose-500 hover:text-rose-600"><i class="fa-solid fa-right-from-bracket"></i> ยอมแพ้</button>
+            </div>
+
+            <div class="bg-amber-50 rounded-2xl p-4 text-center border-2 border-scratch-yellow mb-4">
+                <span class="text-4xl block mb-2">✏️</span>
+                <p class="text-xs text-slate-400 mb-1">โจทย์แบบเงื่อนไข:</p>
+                <h4 id="g2-question" class="text-base sm:text-lg font-bold text-slate-700">A = { x | x เป็นสระในภาษาอังกฤษ }</h4>
+            </div>
+
+            <div class="flex justify-between text-xs text-slate-400 mb-4">
+                <span>ข้อที่ <span id="g2-current-q" class="font-bold text-scratch-yellow">1</span> จาก 5</span>
+                <span>คะแนนด่านนี้: <span id="g2-score" class="font-bold text-scratch-green">0</span></span>
+            </div>
+
+            <div class="space-y-4">
+                <div class="relative">
+                    <input type="text" id="g2-user-input" class="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-scratch-yellow text-center text-lg font-semibold" placeholder="{a,e,i,o,u}" autocomplete="off">
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">⚠️ เคล็ดลับ: พิมพ์เปิดปิดปีกกา { } คั่นด้วยเครื่องหมายจุลภาค , (ไม่มีช่องว่าง)</p>
+                </div>
+                
+                <button onclick="submitGame2Answer()" class="w-full py-3 bg-scratch-yellow hover:bg-amber-500 text-white font-bold rounded-2xl border-b-4 border-amber-700 shadow-md text-base transition transform active:scale-95">
+                    ตรวจสอบคำตอบ 🚀
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: MINI GAME 3 (Matching Set Styles) ==================== -->
+        <section id="screen-game-3" class="w-full glass-card rounded-3xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-bold text-scratch-purple"><i class="fa-solid fa-gamepad"></i> ด่าน 3: จับคู่เงื่อนไขเซต</span>
+                <button onclick="backToDashboard()" class="text-xs font-bold text-rose-500 hover:text-rose-600"><i class="fa-solid fa-right-from-bracket"></i> ยอมแพ้</button>
+            </div>
+
+            <p class="text-xs text-slate-500 text-center mb-4">แตะเลือก ฝั่งซ้าย 1 อัน และ ฝั่งขวา 1 อัน เพื่อทำการจับคู่ให้สมบูรณ์!</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <!-- Left Side: Roster Notation (แจกแจงสมาชิก) -->
+                <div class="space-y-3">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">แบบแจกแจงสมาชิก</div>
+                    <div id="g3-left-container" class="space-y-2">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Side: Descriptive Notation (บอกเงื่อนไข) -->
+                <div class="space-y-3">
+                    <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center">แบบบอกเงื่อนไข</div>
+                    <div id="g3-right-container" class="space-y-2">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center text-xs text-slate-500 bg-purple-50 p-2.5 rounded-xl border border-scratch-purple/20">
+                <span>ความคืบหน้า: <span id="g3-matched-count" class="font-bold text-scratch-purple">0</span> / 4 คู่</span>
+                <span>ดาวที่จะได้รับ: <span class="font-bold text-scratch-yellow">⭐ 10 ดาว</span></span>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: MINI GAME 4 (Robot ∈ Element Path) ==================== -->
+        <section id="screen-game-4" class="w-full glass-card rounded-3xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-bold text-scratch-green"><i class="fa-solid fa-gamepad"></i> ด่าน 4: หุ่นยนต์ตะลุยเซต (∈)</span>
+                <button onclick="backToDashboard()" class="text-xs font-bold text-rose-500 hover:text-rose-600"><i class="fa-solid fa-right-from-bracket"></i> ยอมแพ้</button>
+            </div>
+
+            <!-- Set Definition Banner -->
+            <div class="bg-emerald-50 rounded-2xl p-2.5 text-center border border-scratch-green/30 mb-3">
+                <p class="text-[11px] text-slate-500">เซตเป้าหมาย: <span class="font-bold text-scratch-green">A = { 1, 3, 5, 7, 9 }</span></p>
+                <p class="text-[10px] text-slate-400">ป้อนทิศทางพาหุ่นยนต์ 🤖 เดินไปเก็บ <span class="font-bold text-emerald-600">ตัวเลขที่เป็นสมาชิกของ A (∈ A)</span></p>
+            </div>
+
+            <!-- Game Board (3x3 Grid) -->
+            <div class="grid grid-cols-3 gap-2 w-56 h-56 mx-auto mb-4 bg-slate-100 p-2 rounded-2xl border-4 border-slate-300 relative" id="g4-board">
+                <!-- Grid Cells dynamically generated by JS -->
+            </div>
+
+            <!-- Controller Command Input Area -->
+            <div class="space-y-2">
+                <div class="text-[11px] font-bold text-slate-500 text-center">ชุดคำสั่งที่คุณวางไว้: <span class="text-slate-400">(สูงสุด 5 บล็อก)</span></div>
+                <div id="g4-blocks-area" class="flex justify-center gap-1.5 min-h-[40px] p-1.5 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                    <!-- Dynamic Blocks -->
+                </div>
+
+                <!-- Controllers Keys -->
+                <div class="grid grid-cols-4 gap-2 pt-1">
+                    <button onclick="addRobotCommand('UP')" class="py-2 bg-scratch-blue text-white rounded-xl text-xs font-bold flex flex-col items-center shadow"><i class="fa-solid fa-arrow-up text-sm"></i>ขึ้น</button>
+                    <button onclick="addRobotCommand('DOWN')" class="py-2 bg-scratch-blue text-white rounded-xl text-xs font-bold flex flex-col items-center shadow"><i class="fa-solid fa-arrow-down text-sm"></i>ลง</button>
+                    <button onclick="addRobotCommand('LEFT')" class="py-2 bg-scratch-blue text-white rounded-xl text-xs font-bold flex flex-col items-center shadow"><i class="fa-solid fa-arrow-left text-sm"></i>ซ้าย</button>
+                    <button onclick="addRobotCommand('RIGHT')" class="py-2 bg-scratch-blue text-white rounded-xl text-xs font-bold flex flex-col items-center shadow"><i class="fa-solid fa-arrow-right text-sm"></i>ขวา</button>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="grid grid-cols-2 gap-2 mt-2">
+                    <button onclick="clearRobotCommands()" class="py-2.5 bg-slate-300 hover:bg-slate-400 text-slate-700 text-xs font-bold rounded-xl transition">
+                        <i class="fa-solid fa-trash-can mr-1"></i>ล้างคำสั่ง
+                    </button>
+                    <button onclick="runRobotSequence()" class="py-2.5 bg-scratch-green hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition">
+                        <i class="fa-solid fa-play mr-1"></i>ส่งหุ่นยนต์วิ่ง! 🤖
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: POST-TEST (10 Questions) ==================== -->
+        <section id="screen-posttest" class="w-full glass-card rounded-3xl p-6 hidden">
+            <!-- Header with Timer -->
+            <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-slate-100">
+                <span class="text-xs font-bold text-amber-500"><i class="fa-solid fa-file-signature"></i> แบบทดสอบหลังเรียน</span>
+                <div class="flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-full border border-rose-200">
+                    <span class="text-rose-500 animate-pulse"><i class="fa-solid fa-clock"></i></span>
+                    <span id="test-timer" class="font-bold text-xs text-rose-600">60 วินาที</span>
+                </div>
+            </div>
+
+            <!-- Quiz Main Box -->
+            <div id="test-quiz-box" class="space-y-4">
+                <div class="text-[11px] font-bold text-slate-400">คำถามข้อที่ <span id="test-question-num">1</span>/10</div>
+                <div id="test-question-text" class="text-sm font-semibold text-slate-700 bg-amber-50/50 p-3 rounded-xl border border-amber-200">
+                    คำถามกำลังโหลด...
+                </div>
+
+                <!-- Four Options -->
+                <div class="space-y-2 pt-2">
+                    <button onclick="submitTestAnswer(0)" class="test-option-btn w-full p-3 text-left text-xs sm:text-sm font-medium rounded-xl border-2 border-slate-200 hover:border-scratch-purple bg-white hover:bg-purple-50 transition flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-bold flex items-center justify-center border text-slate-600">ก</span>
+                        <span id="opt-text-0">ตัวเลือก ก</span>
+                    </button>
+                    <button onclick="submitTestAnswer(1)" class="test-option-btn w-full p-3 text-left text-xs sm:text-sm font-medium rounded-xl border-2 border-slate-200 hover:border-scratch-purple bg-white hover:bg-purple-50 transition flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-bold flex items-center justify-center border text-slate-600">ข</span>
+                        <span id="opt-text-1">ตัวเลือก ข</span>
+                    </button>
+                    <button onclick="submitTestAnswer(2)" class="test-option-btn w-full p-3 text-left text-xs sm:text-sm font-medium rounded-xl border-2 border-slate-200 hover:border-scratch-purple bg-white hover:bg-purple-50 transition flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-bold flex items-center justify-center border text-slate-600">ค</span>
+                        <span id="opt-text-2">ตัวเลือก ค</span>
+                    </button>
+                    <button onclick="submitTestAnswer(3)" class="test-option-btn w-full p-3 text-left text-xs sm:text-sm font-medium rounded-xl border-2 border-slate-200 hover:border-scratch-purple bg-white hover:bg-purple-50 transition flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-slate-100 text-[10px] font-bold flex items-center justify-center border text-slate-600">ง</span>
+                        <span id="opt-text-3">ตัวเลือก ง</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: SCORE & CERTIFICATE RESULT ==================== -->
+        <section id="screen-result" class="w-full space-y-4 hidden">
+            <!-- Score Overview -->
+            <div class="glass-card rounded-3xl p-6 text-center">
+                <span class="text-5xl block mb-2">🎉</span>
+                <h3 class="text-xl font-bold text-slate-700">สำเร็จการทดสอบแล้ว!</h3>
+                <p class="text-xs text-slate-500 mb-4">เก่งมากตะลุยดินแดนการเขียนเซตได้ครบสมบูรณ์</p>
+
+                <div class="bg-gradient-to-br from-scratch-purple/10 to-scratch-blue/10 p-4 rounded-2xl border border-scratch-purple/20 mb-4">
+                    <div class="text-[10px] font-bold text-slate-400">คะแนนสอบรวมของคุณ</div>
+                    <div class="text-5xl font-extrabold text-scratch-purple my-1"><span id="res-score">0</span><span class="text-lg font-normal text-slate-400">/10</span></div>
+                    <div id="res-rank" class="text-xs font-bold text-scratch-blue">ระดับยศ: โกลด์ 🥇</div>
+                </div>
+
+                <!-- Print Options and Return -->
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <button onclick="printCertificate()" class="py-2.5 bg-scratch-yellow hover:bg-amber-500 text-white text-xs font-bold rounded-xl shadow transition">
+                        <i class="fa-solid fa-print mr-1"></i>พิมพ์เกียรติบัตร
+                    </button>
+                    <button onclick="backToDashboard()" class="py-2.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition">
+                        กลับไปยังหน้าแรก
+                    </button>
+                </div>
+            </div>
+
+            <!-- Print Certificate Area (Pre-styled for Print overlay) -->
+            <div id="certificate-print-area" class="bg-white border-[12px] border-double border-scratch-purple rounded-2xl p-6 text-center relative max-w-sm mx-auto shadow-inner">
+                <div class="absolute inset-0 bg-repeat opacity-5" style="background-image: url('data:image/svg+xml;utf8,<svg xmlns=&quot;http://www.w3.org/2000/svg&quot; width=&quot;40&quot; height=&quot;40&quot; viewBox=&quot;0 0 40 40&quot;><text x=&quot;5&quot; y=&quot;25&quot; font-size=&quot;12&quot; fill=&quot;black&quot;>Set</text></svg>');"></div>
+                <div class="relative z-10 space-y-4">
+                    <div class="text-scratch-purple text-2xl font-black">🎓 CERTIFICATE 🎓</div>
+                    <div class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">ใบประกาศนียบัตรเกียรติยศ</div>
+                    
+                    <div class="text-[11px] text-slate-500">มอบให้ไว้เพื่อแสดงว่า</div>
+                    <div id="cert-name" class="text-lg font-black text-slate-700 border-b-2 border-dashed border-slate-300 pb-1 max-w-[220px] mx-auto">เด็กหญิงใจดี มีสุข</div>
+                    <div id="cert-class" class="text-xs text-slate-500 font-semibold">นักเรียนระดับชั้น ม.4/1 เลขที่ 1</div>
+                    
+                    <p class="text-[10px] text-slate-600 leading-relaxed max-w-[260px] mx-auto">
+                        ได้ผ่านภารกิจการเรียนรู้และเกมฝึกฝนทักษะคณิตศาสตร์ <br>
+                        เรื่อง <span class="font-bold text-scratch-purple">"การเขียนเซตและสัญลักษณ์พื้นฐาน"</span> <br>
+                        ด้วยคะแนนแบบทดสอบหลังเรียน <span class="font-bold text-scratch-orange" id="cert-score">10/10 คะแนน</span>
+                    </p>
+
+                    <div class="pt-4 flex justify-between items-end">
+                        <div class="text-left">
+                            <div class="text-[8px] text-slate-400">ระบบตรวจสอบอัตโนมัติ</div>
+                            <div class="text-[10px] font-bold text-scratch-blue">Set Coding Adventure</div>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-3xl text-scratch-yellow">⭐🥇✨</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SCREEN: TEACHER/ADMIN DASHBOARD ==================== -->
+        <section id="screen-admin" class="w-full glass-card rounded-3xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4 pb-2 border-b-2 border-slate-200">
+                <h3 class="text-lg font-bold text-scratch-purple"><i class="fa-solid fa-user-shield mr-1"></i> ระบบควบคุมสำหรับคุณครู</h3>
+                <button onclick="backToDashboard()" class="text-xs font-bold text-rose-500 hover:text-rose-600"><i class="fa-solid fa-right-from-bracket"></i> ปิดระบบ</button>
+            </div>
+
+            <!-- Dashboard Stats Summary -->
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-100 text-center">
+                    <span class="text-[10px] font-bold text-indigo-400 block uppercase">นักเรียนทั้งหมด</span>
+                    <span id="adm-total-students" class="text-2xl font-black text-indigo-600">0</span>
+                </div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-100 text-center">
+                    <span class="text-[10px] font-bold text-emerald-400 block uppercase">คะแนนสอบเฉลี่ย</span>
+                    <span id="adm-avg-score" class="text-2xl font-black text-emerald-600">0.0</span>
+                </div>
+            </div>
+
+            <!-- Bar Chart canvas -->
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-4 h-48 flex items-center justify-center">
+                <canvas id="adminChart" class="max-w-full max-h-full"></canvas>
+            </div>
+
+            <!-- Student Table list -->
+            <div class="mb-4">
+                <div class="text-xs font-bold text-slate-500 mb-2 flex justify-between items-center">
+                    <span>ตารางข้อมูลผู้เรียน (เรียงตามคะแนน)</span>
+                    <span class="text-[10px] text-slate-400">อัปเดตแบบ Realtime</span>
+                </div>
+                <div class="overflow-x-auto max-h-48 border border-slate-200 rounded-xl bg-white">
+                    <table class="w-full text-left border-collapse text-[10px] sm:text-xs">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold">
+                                <th class="p-2">ชื่อ</th>
+                                <th class="p-2">ชั้น/เลขที่</th>
+                                <th class="p-2 text-center">คะแนน</th>
+                                <th class="p-2 text-center">ดาว ⭐</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-student-tbody" class="divide-y divide-slate-100 text-slate-700">
+                            <!-- Injected by JS -->
+                            <tr>
+                                <td colspan="4" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลนักเรียนลงทะเบียน</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Admin Action tools Buttons -->
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="changeClassroomPin()" class="p-2 bg-scratch-blue text-white rounded-xl text-[10px] font-bold shadow hover:bg-sky-500 transition">
+                    <i class="fa-solid fa-key block mb-1 text-sm"></i>เปลี่ยนรหัส PIN
+                </button>
+                <button onclick="exportToCSV()" class="p-2 bg-scratch-green text-white rounded-xl text-[10px] font-bold shadow hover:bg-emerald-500 transition">
+                    <i class="fa-solid fa-file-csv block mb-1 text-sm"></i>ดาวน์โหลด CSV
+                </button>
+                <button onclick="resetAllDatabase()" class="p-2 bg-scratch-pink text-white rounded-xl text-[10px] font-bold shadow hover:bg-rose-500 transition">
+                    <i class="fa-solid fa-trash-can block mb-1 text-sm"></i>ล้างระบบทั้งหมด
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION (Hidden on register/splash screens) -->
+    <nav id="bottom-nav" class="w-full max-w-md bg-white border-t-2 border-slate-200 py-2 px-6 flex justify-around items-center fixed bottom-0 left-1/2 transform -translate-x-1/2 rounded-t-3xl shadow-xl z-20 hidden">
+        <button onclick="switchScreen('dashboard')" class="flex flex-col items-center gap-1 text-scratch-purple">
+            <span class="text-xl"><i class="fa-solid fa-house"></i></span>
+            <span class="text-[9px] font-bold">หน้าแรก</span>
+        </button>
+        <button onclick="startPostTest()" class="flex flex-col items-center gap-1 text-slate-400 hover:text-scratch-purple">
+            <span class="text-xl"><i class="fa-solid fa-file-invoice"></i></span>
+            <span class="text-[9px] font-bold">แบบทดสอบ</span>
+        </button>
+        <button onclick="switchScreen('result')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-scratch-purple">
+            <span class="text-xl"><i class="fa-solid fa-medal"></i></span>
+            <span class="text-[9px] font-bold">รางวัลยศ</span>
+        </button>
+    </nav>
+
+    <!-- Custom Web Audio Simulation Synth -->
+    <script>
+        // Cute Web Audio synthesizer for Kawaii retro sound effects without external file dependencies
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                } else if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.16); // G5
+                    osc.frequency.setValueAtTime(1046.50, now + 0.24); // C6
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(90, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'level-up') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+                    osc.frequency.exponentialRampToValueAtTime(1320, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                }
+            } catch (e) {
+                console.log('Audio error:', e);
+            }
+        }
+    </script>
+
+    <!-- Main Game Logic Script -->
+    <script>
+        // LOCAL STORAGE DATABASE MODEL
+        let db = {
+            classroomPin: "1234",
+            currentUser: null,
+            students: [] // Array of { id, avatar, name, gradeClass, classNo, stars, xp, gameStatus: [false,false,false,false], quizScore: null, completionTime: null }
+        };
+
+        // Current Application State Variables
+        let selectedAvatarChar = "🐱";
+        let activeScreen = "splash";
+        let chartInstance = null;
+        let activeMiniGameId = null;
+
+        // Load DB from LocalStorage
+        function loadDatabase() {
+            const savedData = localStorage.getItem('set_coding_db');
+            if (savedData) {
+                try {
+                    db = JSON.parse(savedData);
+                    // Handle fallback default values for missing keys
+                    if (!db.classroomPin) db.classroomPin = "1234";
+                    if (!db.students) db.students = [];
+                } catch(e) {
+                    console.error("Database parsing failed, resetting database", e);
+                }
+            }
+        }
+
+        // Save DB to LocalStorage
+        function saveDatabase() {
+            localStorage.setItem('set_coding_db', JSON.stringify(db));
+        }
+
+        // SYSTEM LOAD SEQUENCE
+        window.addEventListener('DOMContentLoaded', () => {
+            AOS.init();
+            loadDatabase();
+            startSplashProgress();
+        });
+
+        // PROGRESS SPLASH EFFECT
+        function startSplashProgress() {
+            const bar = document.getElementById('splash-progress');
+            const pct = document.getElementById('progress-percent');
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 8) + 3;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        // Switch screen to PIN Code Screen
+                        switchScreen('pin');
+                    }, 500);
+                }
+                bar.style.width = progress + '%';
+                pct.innerText = progress;
+            }, 60);
+        }
+
+        // NAVIGATION CONTROL
+        function switchScreen(targetScreenId) {
+            playSound('click');
+            // Hide all screen sections
+            const screens = [
+                'splash', 'pin', 'register', 'dashboard', 
+                'game-1', 'game-2', 'game-3', 'game-4', 
+                'posttest', 'result', 'admin'
+            ];
+            screens.forEach(scr => {
+                const element = document.getElementById('screen-' + scr);
+                if (element) element.classList.add('hidden');
+            });
+
+            // Show target screen
+            document.getElementById('screen-' + targetScreenId).classList.remove('hidden');
+            activeScreen = targetScreenId;
+
+            // Header status / Navbar UI controls
+            const statusHeader = document.getElementById('top-status-bar');
+            const bottomNavbar = document.getElementById('bottom-nav');
+
+            if (targetScreenId === 'splash' || targetScreenId === 'pin' || targetScreenId === 'register') {
+                statusHeader.classList.add('hidden');
+                bottomNavbar.classList.add('hidden');
+            } else {
+                statusHeader.classList.remove('hidden');
+                bottomNavbar.classList.remove('hidden');
+                updateTopStatusBar();
+            }
+
+            // Sync Nav Item selection state
+            const navButtons = document.querySelectorAll('#bottom-nav button');
+            navButtons.forEach(btn => btn.classList.replace('text-scratch-purple', 'text-slate-400'));
+            
+            if (targetScreenId === 'dashboard') {
+                navButtons[0].classList.replace('text-slate-400', 'text-scratch-purple');
+            } else if (targetScreenId === 'posttest') {
+                navButtons[1].classList.replace('text-slate-400', 'text-scratch-purple');
+            } else if (targetScreenId === 'result') {
+                navButtons[2].classList.replace('text-slate-400', 'text-scratch-purple');
+            }
+
+            // Init actions for specific screens
+            if (targetScreenId === 'dashboard') {
+                updateDashboardUI();
+            } else if (targetScreenId === 'admin') {
+                loadAdminData();
+            }
+        }
+
+        function updateTopStatusBar() {
+            if (db.currentUser) {
+                document.getElementById('status-avatar').innerText = db.currentUser.avatar;
+                document.getElementById('status-name').innerText = db.currentUser.name;
+                document.getElementById('status-class').innerText = `${db.currentUser.gradeClass} เลขที่ ${db.currentUser.classNo}`;
+                document.getElementById('status-stars').innerText = db.currentUser.stars;
+                document.getElementById('status-xp').innerText = db.currentUser.xp;
+            }
+        }
+
+        // PIN CODE VERIFICATION
+        function verifyPinCode() {
+            const inputPin = document.getElementById('classroom-pin').value;
+            if (inputPin === db.classroomPin) {
+                playSound('correct');
+                Swal.fire({
+                    title: 'ถูกต้องนะคร้าบ! 🎉',
+                    text: 'เข้าสู่ห้องเรียนจำลองพร้อมเรียนรู้',
+                    icon: 'success',
+                    confirmButtonText: 'ลุยกันเลย!',
+                    confirmButtonColor: '#9966FF'
+                }).then(() => {
+                    switchScreen('register');
+                });
+            } else {
+                playSound('wrong');
+                Swal.fire({
+                    title: 'รหัสพินไม่ถูกต้อง 😢',
+                    text: 'โปรดลองตรวจสอบรหัสพินกับคุณครูอีกครั้งนะจ๊ะ',
+                    icon: 'error',
+                    confirmButtonText: 'ลองอีกครั้ง',
+                    confirmButtonColor: '#FF6680'
+                });
+            }
+        }
+
+        // REGISTRATION / PROFILE SELECT
+        function selectAvatar(avatar, element) {
+            playSound('click');
+            selectedAvatarChar = avatar;
+            const cards = document.querySelectorAll('.avatar-option');
+            cards.forEach(card => {
+                card.classList.remove('selected', 'border-scratch-purple', 'bg-purple-50');
+            });
+            element.classList.add('selected', 'border-scratch-purple', 'bg-purple-50');
+        }
+
+        function submitRegister() {
+            const nameInput = document.getElementById('reg-name').value.trim();
+            const gradeClass = document.getElementById('reg-class').value;
+            const classNo = document.getElementById('reg-no').value;
+
+            if (!nameInput) {
+                Swal.fire({
+                    title: 'กรุณากรอกชื่อก่อนน้า 🐱',
+                    text: 'ตัวละครต้องการชื่อสุดแสนน่ารักของคุณ!',
+                    icon: 'warning',
+                    confirmButtonText: 'โอเค',
+                    confirmButtonColor: '#4C97FF'
+                });
+                return;
+            }
+            if (!classNo || classNo <= 0) {
+                Swal.fire({
+                    title: 'กรุณากรอกเลขที่ 🎒',
+                    text: 'ระบุเลขที่ห้องเพื่อบันทึกเกรด',
+                    icon: 'warning',
+                    confirmButtonText: 'รับทราบ',
+                    confirmButtonColor: '#4C97FF'
+                });
+                return;
+            }
+
+            // Create new player object
+            const newPlayer = {
+                id: 'player_' + Date.now(),
+                avatar: selectedAvatarChar,
+                name: nameInput,
+                gradeClass: gradeClass,
+                classNo: classNo,
+                stars: 0,
+                xp: 0,
+                gameStatus: [false, false, false, false], // Mini game clears [Game1, Game2, Game3, Game4]
+                quizScore: null,
+                completionTime: null
+            };
+
+            db.currentUser = newPlayer;
+            db.students.push(newPlayer);
+            saveDatabase();
+            
+            playSound('level-up');
+            Swal.fire({
+                title: 'สมัครโปรไฟล์สำเร็จ!',
+                html: `ยินดีต้อนรับ <b>${nameInput}</b> เข้าสู่ดินแดน Set Coding!`,
+                icon: 'success',
+                confirmButtonText: 'เริ่มภารกิจ 🚀',
+                confirmButtonColor: '#2ECC71'
+            }).then(() => {
+                switchScreen('dashboard');
+            });
+        }
+
+        // UPDATE DASHBOARD STATE
+        function updateDashboardUI() {
+            if (!db.currentUser) return;
+
+            document.getElementById('dash-welcome-name').innerText = `น้อง${db.currentUser.name}`;
+            
+            // Calculate Rank
+            let rankText = "ยศ: สไลม์น้อย 🥉";
+            if (db.currentUser.stars >= 40) {
+                rankText = "ยศ: ราชาเซตทองคำ 🥇";
+            } else if (db.currentUser.stars >= 25) {
+                rankText = "ยศ: อัศวินคณิตศาสตร์ 🥈";
+            }
+            document.getElementById('dash-badge-rank').innerText = rankText;
+
+            // Mini Games badges updates
+            const badge1 = document.getElementById('badge-game1');
+            const badge2 = document.getElementById('badge-game2');
+            const badge3 = document.getElementById('badge-game3');
+            const badge4 = document.getElementById('badge-game4');
+
+            badge1.innerHTML = db.currentUser.gameStatus[0] ? '<span class="text-scratch-green font-bold">⭐ ผ่านด่าน (10)</span>' : 'ยังไม่ทำ';
+            badge2.innerHTML = db.currentUser.gameStatus[1] ? '<span class="text-scratch-green font-bold">⭐ ผ่านด่าน (10)</span>' : 'ยังไม่ทำ';
+            badge3.innerHTML = db.currentUser.gameStatus[2] ? '<span class="text-scratch-green font-bold">⭐ ผ่านด่าน (10)</span>' : 'ยังไม่ทำ';
+            badge4.innerHTML = db.currentUser.gameStatus[3] ? '<span class="text-scratch-green font-bold">⭐ ผ่านด่าน (10)</span>' : 'ยังไม่ทำ';
+        }
+
+        // START MINI GAMES SELECTOR
+        function startMiniGame(gameId) {
+            playSound('click');
+            activeMiniGameId = gameId;
+            if (gameId === 1) {
+                initGame1();
+                switchScreen('game-1');
+            } else if (gameId === 2) {
+                initGame2();
+                switchScreen('game-2');
+            } else if (gameId === 3) {
+                initGame3();
+                switchScreen('game-3');
+            } else if (gameId === 4) {
+                initGame4();
+                switchScreen('game-4');
+            }
+        }
+
+        function backToDashboard() {
+            switchScreen('dashboard');
+        }
+
+        // ==========================================
+        // MINI GAME 1: Checking Set Logic
+        // ==========================================
+        const game1Questions = [
+            { text: "กลุ่มของจังหวัดในภาคเหนือของประเทศไทย", isSet: true, desc: "บอกได้อย่างแน่นอนว่าจังหวัดไหนอยู่หรือไม่" },
+            { text: "กลุ่มของภาพยนตร์ที่ตลกที่สุดในโลก", isSet: false, desc: "ความตลกเป็นรสนิยมและความพึงพอใจส่วนบุคคล" },
+            { text: "กลุ่มของพยัญชนะไทย 44 ตัว", isSet: true, desc: "มีพยัญชนะแน่นอนตั้งแต่ ก-ฮ ไม่มีความเห็นส่วนตัว" },
+            { text: "กลุ่มของคนใจดีในจังหวัดเชียงใหม่", isSet: false, desc: "เกณฑ์ความใจดีไม่มีมาตรฐาน ชัดเจนวัดไม่ได้" },
+            { text: "กลุ่มของดาวเคราะห์ในระบบสุริยะ", isSet: true, desc: "ระบุได้แน่นอนชัดเจน มีสมาชิกตายตัว เช่น โลก ดาวอังคาร" }
+        ];
+        let g1CurrentIdx = 0;
+        let g1CorrectCount = 0;
+
+        function initGame1() {
+            g1CurrentIdx = 0;
+            g1CorrectCount = 0;
+            updateGame1Question();
+        }
+
+        function updateGame1Question() {
+            document.getElementById('g1-current-q').innerText = g1CurrentIdx + 1;
+            document.getElementById('g1-score').innerText = g1CorrectCount * 2;
+            document.getElementById('g1-question').innerText = `"${game1Questions[g1CurrentIdx].text}"`;
+        }
+
+        function submitGame1Answer(userAnswer) {
+            const currentQ = game1Questions[g1CurrentIdx];
+            if (userAnswer === currentQ.isSet) {
+                playSound('correct');
+                g1CorrectCount++;
+                confetti({ particleCount: 40, spread: 40 });
+                Swal.fire({
+                    title: 'เก่งมากครับ! 🎉',
+                    text: currentQ.desc,
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => nextGame1Step());
+            } else {
+                playSound('wrong');
+                Swal.fire({
+                    title: 'ยังไม่ถูกน้า 🥺',
+                    text: currentQ.desc,
+                    icon: 'error',
+                    timer: 2500,
+                    showConfirmButton: false
+                }).then(() => nextGame1Step());
+            }
+        }
+
+        function nextGame1Step() {
+            g1CurrentIdx++;
+            if (g1CurrentIdx < game1Questions.length) {
+                updateGame1Question();
+            } else {
+                // Game Over Game 1
+                db.currentUser.gameStatus[0] = true;
+                const starEarned = 10;
+                const xpEarned = 50;
+                db.currentUser.stars += starEarned;
+                db.currentUser.xp += xpEarned;
+                
+                // update in main student db
+                const studentIdx = db.students.findIndex(s => s.id === db.currentUser.id);
+                if (studentIdx !== -1) {
+                    db.students[studentIdx] = db.currentUser;
+                }
+                saveDatabase();
+
+                Swal.fire({
+                    title: 'สำเร็จ ด่านที่ 1! 🏆',
+                    html: `คุณผ่านด่านตรวจสอบเซตแล้ว!<br>ได้รับ ⭐ ${starEarned} ดาว และ ✨ XP ${xpEarned} แต้ม!`,
+                    icon: 'success',
+                    confirmButtonText: 'รับรางวัลแลบล็อก!'
+                }).then(() => {
+                    switchScreen('dashboard');
+                });
+            }
+        }
+
+
+        // ==========================================
+        // MINI GAME 2: Tabulation Method Input
+        // ==========================================
+        const game2Questions = [
+            { condition: "A = { x | x เป็นจำนวนเฉพาะบวกที่น้อยกว่า 10 }", expected: "{2,3,5,7}" },
+            { condition: "B = { x | x เป็นจำนวนเต็มคู่บวกตั้งแต่ 2 ถึง 8 }", expected: "{2,4,6,8}" },
+            { condition: "C = { x | x เป็นสระในภาษาอังกฤษ }", expected: "{a,e,i,o,u}" },
+            { condition: "D = { x | x เป็นจำนวนเต็มบวกที่น้อยกว่า 5 }", expected: "{1,2,3,4}" },
+            { condition: "E = { x | x เป็นผลคูณของ 5 ที่น้อยกว่า 20 (จำนวนบวก) }", expected: "{5,10,15}" }
+        ];
+        let g2CurrentIdx = 0;
+        let g2CorrectCount = 0;
+
+        function initGame2() {
+            g2CurrentIdx = 0;
+            g2CorrectCount = 0;
+            updateGame2Question();
+        }
+
+        function updateGame2Question() {
+            document.getElementById('g2-current-q').innerText = g2CurrentIdx + 1;
+            document.getElementById('g2-score').innerText = g2CorrectCount * 2;
+            document.getElementById('g2-question').innerText = game2Questions[g2CurrentIdx].condition;
+            document.getElementById('g2-user-input').value = "";
+        }
+
+        function submitGame2Answer() {
+            const rawInput = document.getElementById('g2-user-input').value.trim().toLowerCase().replace(/\s/g, '');
+            const target = game2Questions[g2CurrentIdx].expected.toLowerCase();
+            
+            if (rawInput === target) {
+                playSound('correct');
+                g2CorrectCount++;
+                confetti({ particleCount: 50, spread: 60 });
+                Swal.fire({
+                    title: 'ถูกต้องยอดเยี่ยม! ⚡',
+                    text: `เซตแบบแจกแจงคือ: ${game2Questions[g2CurrentIdx].expected}`,
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => nextGame2Step());
+            } else {
+                playSound('wrong');
+                Swal.fire({
+                    title: 'คำตอบยังไม่ตรง 💡',
+                    html: `คำตอบที่ถูกคือ: <b class="text-emerald-600">${game2Questions[g2CurrentIdx].expected}</b><br>อย่าลืมใส่ { } คั่นแต่ละสมาชิกด้วยเครื่องหมายจุลภาค , โดยไม่มีช่องว่างน้า!`,
+                    icon: 'error',
+                    confirmButtonText: 'ต่อไป'
+                }).then(() => nextGame2Step());
+            }
+        }
+
+        function nextGame2Step() {
+            g2CurrentIdx++;
+            if (g2CurrentIdx < game2Questions.length) {
+                updateGame2Question();
+            } else {
+                // Clear Level 2
+                db.currentUser.gameStatus[1] = true;
+                const starEarned = 10;
+                const xpEarned = 50;
+                db.currentUser.stars += starEarned;
+                db.currentUser.xp += xpEarned;
+
+                const studentIdx = db.students.findIndex(s => s.id === db.currentUser.id);
+                if (studentIdx !== -1) {
+                    db.students[studentIdx] = db.currentUser;
+                }
+                saveDatabase();
+
+                Swal.fire({
+                    title: 'สำเร็จ ด่านที่ 2! 🏆',
+                    html: `ผ่านการแปลงเซตและเขียนแจกแจงสมาชิกได้สำเร็จ!<br>ได้รับ ⭐ ${starEarned} ดาว และ ✨ XP ${xpEarned} แต้ม!`,
+                    icon: 'success',
+                    confirmButtonText: 'กลับสู่แดชบอร์ด 🎒'
+                }).then(() => {
+                    switchScreen('dashboard');
+                });
+            }
+        }
+
+
+        // ==========================================
+        // MINI GAME 3: Matching Set Styles
+        // ==========================================
+        const matchData = [
+            { id: 'm1', roster: "{1,3,5,7,9}", condition: "{ x | x เป็นจำนวนคี่บวกที่น้อยกว่า 10 }" },
+            { id: 'm2', roster: "{2,4,6,8}", condition: "{ x | x เป็นจำนวนคู่บวกที่น้อยกว่า 10 }" },
+            { id: 'm3', roster: "{1,4,9,16}", condition: "{ x | x เป็นกำลังสองสมบูรณ์ตั้งแต่ 1 ถึง 16 }" },
+            { id: 'm4', roster: "{จ,อ,พ,พฤ,ศ,ส,อา}", condition: "{ x | x เป็นชื่อวันในหนึ่งสัปดาห์ (ย่อ) }" }
+        ];
+
+        let selectedLeftId = null;
+        let selectedRightId = null;
+        let matchedCount = 0;
+
+        function initGame3() {
+            selectedLeftId = null;
+            selectedRightId = null;
+            matchedCount = 0;
+            document.getElementById('g3-matched-count').innerText = "0";
+
+            // Render elements shuffle lists
+            const leftContainer = document.getElementById('g3-left-container');
+            const rightContainer = document.getElementById('g3-right-container');
+
+            leftContainer.innerHTML = '';
+            rightContainer.innerHTML = '';
+
+            // Shuffle cards lists
+            const shuffledLeft = [...matchData].sort(() => Math.random() - 0.5);
+            const shuffledRight = [...matchData].sort(() => Math.random() - 0.5);
+
+            shuffledLeft.forEach(item => {
+                const el = document.createElement('div');
+                el.className = "p-3 bg-white border-2 border-slate-200 rounded-xl text-center text-xs font-bold cursor-pointer transition transform hover:scale-105 active:scale-95 text-slate-700 shadow-sm";
+                el.innerText = item.roster;
+                el.dataset.id = item.id;
+                el.onclick = () => selectMatchLeft(item.id, el);
+                leftContainer.appendChild(el);
+            });
+
+            shuffledRight.forEach(item => {
+                const el = document.createElement('div');
+                el.className = "p-3 bg-white border-2 border-slate-200 rounded-xl text-center text-xs font-semibold cursor-pointer transition transform hover:scale-105 active:scale-95 text-slate-600 shadow-sm";
+                el.innerText = item.condition;
+                el.dataset.id = item.id;
+                el.onclick = () => selectMatchRight(item.id, el);
+                rightContainer.appendChild(el);
+            });
+        }
+
+        function selectMatchLeft(id, el) {
+            playSound('click');
+            // Deselect other left cards
+            const siblings = document.querySelectorAll('#g3-left-container div');
+            siblings.forEach(node => node.classList.remove('border-scratch-purple', 'bg-purple-50'));
+
+            if (selectedLeftId === id) {
+                selectedLeftId = null;
+            } else {
+                selectedLeftId = id;
+                el.classList.add('border-scratch-purple', 'bg-purple-50');
+                checkMatchPair();
+            }
+        }
+
+        function selectMatchRight(id, el) {
+            playSound('click');
+            // Deselect other right cards
+            const siblings = document.querySelectorAll('#g3-right-container div');
+            siblings.forEach(node => node.classList.remove('border-scratch-purple', 'bg-purple-50'));
+
+            if (selectedRightId === id) {
+                selectedRightId = null;
+            } else {
+                selectedRightId = id;
+                el.classList.add('border-scratch-purple', 'bg-purple-50');
+                checkMatchPair();
+            }
+        }
+
+        function checkMatchPair() {
+            if (selectedLeftId && selectedRightId) {
+                if (selectedLeftId === selectedRightId) {
+                    // Correct Match
+                    playSound('correct');
+                    confetti({ particleCount: 20, spread: 30 });
+                    
+                    const leftNode = document.querySelector(`#g3-left-container div[data-id="${selectedLeftId}"]`);
+                    const rightNode = document.querySelector(`#g3-right-container div[data-id="${selectedRightId}"]`);
+
+                    leftNode.className = "p-3 bg-emerald-100 border-2 border-emerald-500 text-emerald-700 rounded-xl text-center text-xs font-bold pointer-events-none opacity-60 shadow-inner";
+                    rightNode.className = "p-3 bg-emerald-100 border-2 border-emerald-500 text-emerald-700 rounded-xl text-center text-xs font-semibold pointer-events-none opacity-60 shadow-inner";
+
+                    matchedCount++;
+                    document.getElementById('g3-matched-count').innerText = matchedCount;
+
+                    selectedLeftId = null;
+                    selectedRightId = null;
+
+                    if (matchedCount === matchData.length) {
+                        // All matched
+                        db.currentUser.gameStatus[2] = true;
+                        const starEarned = 10;
+                        const xpEarned = 50;
+                        db.currentUser.stars += starEarned;
+                        db.currentUser.xp += xpEarned;
+
+                        const studentIdx = db.students.findIndex(s => s.id === db.currentUser.id);
+                        if (studentIdx !== -1) {
+                            db.students[studentIdx] = db.currentUser;
+                        }
+                        saveDatabase();
+
+                        setTimeout(() => {
+                            Swal.fire({
+                                title: 'ชนะด่าน 3 จับคู่สำเร็จ! 🧩🏆',
+                                html: `คุณเก่งมากๆ จับคู่ได้อย่างถูกต้องและว่องไว!<br>ได้รับ ⭐ ${starEarned} ดาว และ ✨ XP ${xpEarned} แต้ม!`,
+                                icon: 'success',
+                                confirmButtonText: 'ลุยด่านต่อไป!'
+                            }).then(() => {
+                                switchScreen('dashboard');
+                            });
+                        }, 500);
+                    }
+                } else {
+                    // Wrong Match
+                    playSound('wrong');
+                    const leftNode = document.querySelector(`#g3-left-container div[data-id="${selectedLeftId}"]`);
+                    const rightNode = document.querySelector(`#g3-right-container div[data-id="${selectedRightId}"]`);
+
+                    leftNode.classList.add('border-rose-400', 'bg-rose-50');
+                    rightNode.classList.add('border-rose-400', 'bg-rose-50');
+
+                    setTimeout(() => {
+                        leftNode.classList.remove('border-rose-400', 'bg-rose-50', 'border-scratch-purple', 'bg-purple-50');
+                        rightNode.classList.remove('border-rose-400', 'bg-rose-50', 'border-scratch-purple', 'bg-purple-50');
+                        selectedLeftId = null;
+                        selectedRightId = null;
+                    }, 800);
+                }
+            }
+        }
+
+
+        // ==========================================
+        // MINI GAME 4: Robot Element Path logic
+        // ==========================================
+        // Grid coordinates: 3x3 (Row 0 to 2, Col 0 to 2)
+        // Set Goal elements target: (∈ A) where A = {1, 3, 5, 7, 9}
+        const gridLayout = [
+            [2,  1,  8], // Row 0 (1 is member target ∈ A)
+            [6,  9,  4], // Row 1 (9 is member target ∈ A)
+            [7,  10, 5]  // Row 2 (7, 5 are member targets ∈ A)
+        ];
+        
+        let robotPos = { r: 1, c: 0 }; // Starting position at (1,0) - value 6
+        let robotCommands = []; // array of 'UP', 'DOWN', 'LEFT', 'RIGHT'
+        const maxCommands = 5;
+
+        function initGame4() {
+            robotPos = { r: 1, c: 0 };
+            robotCommands = [];
+            document.getElementById('g4-blocks-area').innerHTML = '<span class="text-[10px] text-slate-400 self-center">กรุณาเลือกทิศทางหุ่นยนต์</span>';
+            renderRobotBoard();
+        }
+
+        function renderRobotBoard() {
+            const board = document.getElementById('g4-board');
+            board.innerHTML = '';
+
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    const value = gridLayout[r][c];
+                    const isElement = [1,3,5,7,9].includes(value);
+
+                    const cell = document.createElement('div');
+                    cell.className = "flex flex-col items-center justify-center rounded-xl font-bold border relative text-sm ";
+                    
+                    // Style base elements types
+                    if (isElement) {
+                        cell.className += "bg-emerald-100 border-emerald-300 text-emerald-800";
+                    } else {
+                        cell.className += "bg-slate-200 border-slate-300 text-slate-600";
+                    }
+
+                    // Robot positioning render
+                    if (robotPos.r === r && robotPos.c === c) {
+                        cell.innerHTML = `<span class="text-2xl z-10 floating">🤖</span><span class="text-[10px] absolute bottom-1">${value}</span>`;
+                        cell.className += " ring-4 ring-scratch-purple ring-offset-1";
+                    } else {
+                        cell.innerHTML = `<span>${value}</span><span class="text-[8px] opacity-70">${isElement ? '∈ A' : '∉ A'}</span>`;
+                    }
+
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function addRobotCommand(dir) {
+            playSound('click');
+            if (robotCommands.length >= maxCommands) {
+                Swal.fire({
+                    title: 'ชุดคำสั่งเต็มแล้วน้า 🤖',
+                    text: `ใช้ได้ไม่เกิน ${maxCommands} คำสั่งต่อการส่งรัน!`,
+                    icon: 'warning',
+                    confirmButtonText: 'เข้าใจแล้ว',
+                    confirmButtonColor: '#9966FF'
+                });
+                return;
+            }
+
+            robotCommands.push(dir);
+            renderRobotBlocks();
+        }
+
+        function renderRobotBlocks() {
+            const container = document.getElementById('g4-blocks-area');
+            container.innerHTML = '';
+
+            if (robotCommands.length === 0) {
+                container.innerHTML = '<span class="text-[10px] text-slate-400 self-center">กรุณาเลือกทิศทางหุ่นยนต์</span>';
+                return;
+            }
+
+            robotCommands.forEach((cmd, idx) => {
+                const block = document.createElement('span');
+                let arrow = "⬆️";
+                let colorClass = "bg-scratch-blue";
+                if (cmd === 'DOWN') { arrow = "⬇️"; colorClass = "bg-scratch-purple"; }
+                if (cmd === 'LEFT') { arrow = "⬅️"; colorClass = "bg-scratch-pink"; }
+                if (cmd === 'RIGHT') { arrow = "➡️"; colorClass = "bg-scratch-orange"; }
+
+                block.className = `px-2 py-1 text-white text-[10px] font-extrabold rounded-lg shadow-sm flex items-center gap-0.5 ${colorClass} animate-bounce`;
+                block.innerHTML = `${arrow} ${cmd}`;
+                container.appendChild(block);
+            });
+        }
+
+        function clearRobotCommands() {
+            playSound('click');
+            robotCommands = [];
+            renderRobotBlocks();
+            robotPos = { r: 1, c: 0 };
+            renderRobotBoard();
+        }
+
+        function runRobotSequence() {
+            if (robotCommands.length === 0) {
+                Swal.fire({
+                    title: 'กรุณาใส่คำสั่งก่อน 🤖',
+                    text: 'ป้อนทิศทางเพื่อส่งให้หุ่นยนต์เริ่มขยับ!',
+                    icon: 'warning',
+                    confirmButtonText: 'เข้าใจแล้ว'
+                });
+                return;
+            }
+
+            let step = 0;
+            const runInterval = setInterval(() => {
+                if (step >= robotCommands.length) {
+                    clearInterval(runInterval);
+                    evaluateRobotEndPosition();
+                    return;
+                }
+
+                const cmd = robotCommands[step];
+                let nextR = robotPos.r;
+                let nextC = robotPos.c;
+
+                if (cmd === 'UP') nextR--;
+                else if (cmd === 'DOWN') nextR++;
+                else if (cmd === 'LEFT') nextC--;
+                else if (cmd === 'RIGHT') nextC++;
+
+                // Bound checking check
+                if (nextR >= 0 && nextR < 3 && nextC >= 0 && nextC < 3) {
+                    robotPos.r = nextR;
+                    robotPos.c = nextC;
+                    playSound('click');
+                    renderRobotBoard();
+                } else {
+                    // Bumped wall sound
+                    playSound('wrong');
+                }
+
+                step++;
+            }, 600);
+        }
+
+        function evaluateRobotEndPosition() {
+            const finalValue = gridLayout[robotPos.r][robotPos.c];
+            const isMember = [1,3,5,7,9].includes(finalValue);
+
+            if (isMember) {
+                // Correct Path Goal!
+                playSound('correct');
+                confetti({ particleCount: 60, spread: 70 });
+                
+                db.currentUser.gameStatus[3] = true;
+                const starEarned = 10;
+                const xpEarned = 50;
+                db.currentUser.stars += starEarned;
+                db.currentUser.xp += xpEarned;
+
+                const studentIdx = db.students.findIndex(s => s.id === db.currentUser.id);
+                if (studentIdx !== -1) {
+                    db.students[studentIdx] = db.currentUser;
+                }
+                saveDatabase();
+
+                Swal.fire({
+                    title: 'ชนะด่าน 4! เดินหา ∈ สำเร็จ! 🤖🎉',
+                    html: `หุ่นยนต์จอดบนตำแหน่ง <b>${finalValue}</b> ซึ่งเป็นสมาชิกของ A (∈ A)<br>ได้รับ ⭐ ${starEarned} ดาว และ ✨ XP ${xpEarned} แต้ม!`,
+                    icon: 'success',
+                    confirmButtonText: 'รับพลังวิเศษ 💥'
+                }).then(() => {
+                    switchScreen('dashboard');
+                });
+            } else {
+                // Wrong final tile
+                playSound('wrong');
+                Swal.fire({
+                    title: 'โอ๊ะโอ.. หุ่นยนต์จอดผิดจุด 🤖',
+                    html: `หุ่นยนต์สิ้นสุดทางเดินที่ <b>${finalValue}</b> ซึ่ง <b>ไม่ใช่</b> สมาชิกของ A (∉ A)<br>ลองจัดแผนและป้อนคำสั่งล้างใหม่เพื่อเริ่มทดลองอีกครั้งน้า!`,
+                    icon: 'error',
+                    confirmButtonText: 'ลองอีกครั้ง'
+                }).then(() => {
+                    robotPos = { r: 1, c: 0 };
+                    renderRobotBoard();
+                });
+            }
+        }
+
+
+        // ==========================================
+        // POST-TEST (10 Questions & Timer)
+        // ==========================================
+        const posttestQuestions = [
+            {
+                q: "กำหนดให้ A = {x | x เป็นจำนวนเต็มบวกและ x < 7} ข้อใดเขียนเซต A แบบแจกแจงสมาชิกได้ถูกต้อง",
+                options: ["{0,1,2,3,4,5,6}", "{1,2,3,4,5,6}", "{1,2,3,4,5,6,7}", "{2,3,4,5,6}"],
+                correct: 1 // ข
+            },
+            {
+                q: "ข้อใดเขียนเซต {2,4,6,8,10} แบบบอกเงื่อนไขได้ถูกต้องที่สุด",
+                options: ["{x | x เป็นจำนวนคู่}", "{x | x เป็นจำนวนคู่ที่น้อยกว่า 10}", "{x | x เป็นจำนวนคู่ตั้งแต่ 2 ถึง 10}", "{x | x เป็นจำนวนเต็มบวก}"],
+                correct: 2 // ค
+            },
+            {
+                q: "กำหนดให้ B = {x | x เป็นจำนวนเฉพาะที่น้อยกว่า 15} ข้อใดไม่เป็นสมาชิกของ B",
+                options: ["2", "7", "9", "13"],
+                correct: 2 // ค
+            },
+            {
+                q: "ข้อใดเป็นการเขียนเซตแบบแจกแจงสมาชิกของ {x | x เป็นพหุคูณของ 3 ที่น้อยกว่า 15}",
+                options: ["{3,6,9,12}", "{1,3,6,9,12}", "{3,6,9,12,15}", "{0,3,6,9,12,15}"],
+                correct: 0 // ก
+            },
+            {
+                q: "กำหนดให้ C = {a,e,i,o,u} ข้อใดเขียนแบบบอกเงื่อนไขได้ถูกต้อง",
+                options: ["{x | x เป็นพยัญชนะภาษาอังกฤษ}", "{x | x เป็นสระภาษาอังกฤษ}", "{x | x เป็นตัวอักษรภาษาไทย}", "{x | x เป็นจำนวนเต็ม}"],
+                correct: 1 // ข
+            },
+            {
+                q: "ข้อใดต่อไปนี้ “ไม่เป็นเซต”",
+                options: ["กลุ่มของจังหวัดในประเทศไทย", "กลุ่มของสัตว์เลี้ยงลูกด้วยนม", "กลุ่มของนักเรียนที่เรียนเก่ง", "กลุ่มของวันในสัปดาห์"],
+                correct: 2 // ค
+            },
+            {
+                q: "กำหนดให้ D = {x | x เป็นจำนวนคี่และ 3 < x < 12} ข้อใดถูกต้อง",
+                options: ["{3,5,7,9,11}", "{5,7,9,11}", "{5,7,9,11,13}", "{1,3,5,7,9,11}"],
+                correct: 1 // ข
+            },
+            {
+                q: "ข้อใดสัมพันธ์กันถูกต้อง",
+                options: ["{2,3,5,7} → จำนวนคู่ที่น้อยกว่า 10", "{1,4,9,16} → กำลังสองสมบูรณ์ของ 1 ถึง 4", "{แดง,เขียว,น้ำเงิน} → วันในสัปดาห์", "{a,b,c,d} → สระภาษาอังกฤษ"],
+                correct: 1 // ข
+            },
+            {
+                q: "กำหนดให้ E = {x | x เป็นจำนวนเต็มและ -2 ≤ x ≤ 2} ข้อใดเขียนแบบแจกแจงสมาชิกถูกต้อง",
+                options: ["{-2,-1,0,1,2}", "{-1,0,1}", "{0,1,2}", "{-2,-1,1,2}"],
+                correct: 0 // ก
+            },
+            {
+                q: "ข้อใดเขียนเซตแบบบอกเงื่อนไขของ {2,3,5,7,11} ได้เหมาะสมที่สุด",
+                options: ["{x | x เป็นจำนวนคี่}", "{x | x เป็นจำนวนเฉพาะที่น้อยกว่า 12}", "{x | x เป็นจำนวนเต็มบวก}", "{x | x เป็นจำนวนคู่}"],
+                correct: 1 // ข
+            }
+        ];
+
+        let quizQuestions = []; // Shuffled questions list
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let questionTimer = 60;
+        let timerInterval = null;
+        let testStartTime = null;
+
+        function startPostTest() {
+            if (!db.currentUser) {
+                Swal.fire({
+                    title: 'กรุณาลงทะเบียนก่อน!',
+                    icon: 'warning',
+                    confirmButtonText: 'ตกลง'
+                }).then(() => switchScreen('register'));
+                return;
+            }
+
+            // Shuffle quiz questions
+            quizQuestions = [...posttestQuestions].sort(() => Math.random() - 0.5);
+            currentQuizIdx = 0;
+            quizScore = 0;
+            testStartTime = Date.now();
+
+            switchScreen('posttest');
+            loadQuizStep();
+        }
+
+        function loadQuizStep() {
+            if (currentQuizIdx >= quizQuestions.length) {
+                endQuizTest();
+                return;
+            }
+
+            // Reset Options styles colors
+            const optionBtns = document.querySelectorAll('.test-option-btn');
+            optionBtns.forEach(btn => {
+                btn.className = "test-option-btn w-full p-3 text-left text-xs sm:text-sm font-medium rounded-xl border-2 border-slate-200 hover:border-scratch-purple bg-white hover:bg-purple-50 transition flex items-center gap-2";
+            });
+
+            // Put texts into elements
+            const qData = quizQuestions[currentQuizIdx];
+            document.getElementById('test-question-num').innerText = currentQuizIdx + 1;
+            document.getElementById('test-question-text').innerText = qData.q;
+            
+            document.getElementById('opt-text-0').innerText = qData.options[0];
+            document.getElementById('opt-text-1').innerText = qData.options[1];
+            document.getElementById('opt-text-2').innerText = qData.options[2];
+            document.getElementById('opt-text-3').innerText = qData.options[3];
+
+            // Reset Timer count
+            clearInterval(timerInterval);
+            questionTimer = 60;
+            document.getElementById('test-timer').innerText = `60 วินาที`;
+            
+            timerInterval = setInterval(() => {
+                questionTimer--;
+                document.getElementById('test-timer').innerText = `${questionTimer} วินาที`;
+                if (questionTimer <= 0) {
+                    clearInterval(timerInterval);
+                    playSound('wrong');
+                    Swal.fire({
+                        title: 'หมดเวลาสําหรับข้อนี้! ⏰',
+                        icon: 'warning',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        currentQuizIdx++;
+                        loadQuizStep();
+                    });
+                }
+            }, 1000);
+        }
+
+        function submitTestAnswer(optionIdx) {
+            clearInterval(timerInterval);
+            const qData = quizQuestions[currentQuizIdx];
+            const isCorrect = optionIdx === qData.correct;
+            
+            const optionBtns = document.querySelectorAll('.test-option-btn');
+            
+            if (isCorrect) {
+                playSound('correct');
+                quizScore++;
+                optionBtns[optionIdx].classList.replace('border-slate-200', 'border-emerald-500');
+                optionBtns[optionIdx].classList.add('bg-emerald-50');
+            } else {
+                playSound('wrong');
+                optionBtns[optionIdx].classList.replace('border-slate-200', 'border-rose-500');
+                optionBtns[optionIdx].classList.add('bg-rose-50');
+                
+                // Highlight correct option anyway
+                optionBtns[qData.correct].classList.replace('border-slate-200', 'border-emerald-500');
+                optionBtns[qData.correct].classList.add('bg-emerald-50');
+            }
+
+            // Disable clicking on other choices temporarily during feedback delay
+            optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+            setTimeout(() => {
+                optionBtns.forEach(btn => btn.style.pointerEvents = 'auto');
+                currentQuizIdx++;
+                loadQuizStep();
+            }, 1200);
+        }
+
+        function endQuizTest() {
+            clearInterval(timerInterval);
+            const totalTimeSec = Math.floor((Date.now() - testStartTime) / 1000);
+            
+            // Save results to DB
+            db.currentUser.quizScore = quizScore;
+            db.currentUser.completionTime = totalTimeSec;
+            
+            // Additional Star Rewards for post-test completion
+            const testStars = quizScore * 2; // e.g. 10/10 gives 20 stars
+            db.currentUser.stars += testStars;
+            db.currentUser.xp += (quizScore * 10);
+
+            const studentIdx = db.students.findIndex(s => s.id === db.currentUser.id);
+            if (studentIdx !== -1) {
+                db.students[studentIdx] = db.currentUser;
+            }
+            saveDatabase();
+
+            // Fire epic confetti on perfect score
+            if (quizScore === 10) {
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 }
+                });
+            }
+
+            // Sync score displays
+            document.getElementById('res-score').innerText = quizScore;
+            document.getElementById('cert-score').innerText = `${quizScore}/10 คะแนน`;
+            
+            // Determine rank tag
+            let rankText = "บรอนซ์คณิตศาสตร์ 🥉";
+            if (quizScore >= 9) {
+                rankText = "แชมป์เปี้ยนโกลด์ระดับชาติ 🥇";
+            } else if (quizScore >= 7) {
+                rankText = "อัศวินซิลเวอร์สแควร์ 🥈";
+            }
+            document.getElementById('res-rank').innerText = `ระดับยศที่คู่ควร: ${rankText}`;
+
+            // Build certificate text data values
+            document.getElementById('cert-name').innerText = db.currentUser.name;
+            document.getElementById('cert-class').innerText = `นักเรียนระดับชั้น ${db.currentUser.gradeClass} เลขที่ ${db.currentUser.classNo}`;
+
+            switchScreen('result');
+        }
+
+        // PRINT SYSTEM FUNCTION
+        function printCertificate() {
+            window.print();
+        }
+
+
+        // ==========================================
+        // TEACHER / ADMIN DASHBOARD UTILITIES
+        // ==========================================
+        function showAdminAccess() {
+            Swal.fire({
+                title: 'กรุณายืนยันตัวตนของคุณครู',
+                html: `
+                    <input type="text" id="swal-admin-user" class="swal2-input" placeholder="รหัสผู้ใช้ (admin)">
+                    <input type="password" id="swal-admin-pass" class="swal2-input" placeholder="รหัสผ่าน (1234)">
+                `,
+                focusConfirm: false,
+                confirmButtonText: 'เข้าสู่ระบบครูผู้สอน',
+                confirmButtonColor: '#4C97FF',
+                showCancelButton: true,
+                cancelButtonText: 'ยกเลิก',
+                preConfirm: () => {
+                    const user = document.getElementById('swal-admin-user').value;
+                    const pass = document.getElementById('swal-admin-pass').value;
+                    if (user === 'admin' && pass === '1234') {
+                        return true;
+                    }
+                    Swal.showValidationMessage(`ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!`);
+                    return false;
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    playSound('level-up');
+                    switchScreen('admin');
+                }
+            });
+        }
+
+        function loadAdminData() {
+            const listContainer = document.getElementById('admin-student-tbody');
+            listContainer.innerHTML = '';
+
+            // Calculate overall analytics stats
+            const total = db.students.length;
+            document.getElementById('adm-total-students').innerText = total;
+
+            let totalScore = 0;
+            let passedCount = 0; // >= 5/10 is passed
+            let failedCount = 0;
+
+            // Sort students by score descending
+            const sortedStudents = [...db.students].sort((a, b) => {
+                const scoreA = a.quizScore || 0;
+                const scoreB = b.quizScore || 0;
+                return scoreB - scoreA;
+            });
+
+            if (sortedStudents.length === 0) {
+                listContainer.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-400">ยังไม่มีข้อมูลนักเรียนลงทะเบียน</td></tr>`;
+            } else {
+                sortedStudents.forEach(st => {
+                    const qScore = st.quizScore !== null ? st.quizScore : "-";
+                    totalScore += (st.quizScore || 0);
+                    
+                    if (st.quizScore !== null) {
+                        if (st.quizScore >= 5) passedCount++;
+                        else failedCount++;
+                    }
+
+                    const row = document.createElement('tr');
+                    row.className = "border-b border-slate-100 hover:bg-slate-50 text-xs";
+                    row.innerHTML = `
+                        <td class="p-2 font-bold text-slate-700">${st.avatar} ${st.name}</td>
+                        <td class="p-2 text-slate-500">${st.gradeClass} เลขที่ ${st.classNo}</td>
+                        <td class="p-2 text-center text-scratch-purple font-black">${qScore} / 10</td>
+                        <td class="p-2 text-center font-bold text-scratch-orange">${st.stars} ⭐</td>
+                    `;
+                    listContainer.appendChild(row);
+                });
+            }
+
+            const avg = total > 0 ? (totalScore / total).toFixed(1) : "0.0";
+            document.getElementById('adm-avg-score').innerText = avg;
+
+            // Render ChartJS Analytics Double Bar
+            const ctx = document.getElementById('adminChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['ผ่านเกณฑ์ (>= 5 คะแนน)', 'ไม่ผ่านเกณฑ์ (< 5 คะแนน)'],
+                    datasets: [{
+                        label: 'จำนวนนักเรียน',
+                        data: [passedCount, failedCount],
+                        backgroundColor: ['#2ECC71', '#FF6680'],
+                        borderRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // CSV DOWNLOADING
+        function exportToCSV() {
+            playSound('click');
+            if (db.students.length === 0) {
+                Swal.fire('ไม่มีข้อมูลผู้เรียนให้นำออก!', '', 'warning');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // Added BOM for proper Thai language display in Excel
+            csvContent += "ไอดี,ชื่อ-นามสกุล,ห้องเรียน,เลขที่,ดาวทั้งหมด,คะแนนแบบทดสอบ,เวลาที่ใช้(วินาที)\n";
+
+            db.students.forEach(st => {
+                const quizScoreStr = st.quizScore !== null ? st.quizScore : "ยังไม่ได้ทำ";
+                const timeStr = st.completionTime !== null ? st.completionTime : "0";
+                csvContent += `"${st.id}","${st.name}","${st.gradeClass}","${st.classNo}","${st.stars}","${quizScoreStr}","${timeStr}"\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `SetCoding_StudentsScore_${Date.now()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // RE-CODE PIN CODE PASS
+        function changeClassroomPin() {
+            playSound('click');
+            Swal.fire({
+                title: 'เปลี่ยนรหัสห้องเรียน',
+                input: 'password',
+                inputPlaceholder: 'ใส่รหัสตัวเลข 4 หลักใหม่',
+                inputAttributes: {
+                    maxlength: 4,
+                    autocapitalize: 'off',
+                    autocorrect: 'off'
+                },
+                showCancelButton: true,
+                confirmButtonText: 'เปลี่ยนรหัส',
+                confirmButtonColor: '#9966FF'
+            }).then((result) => {
+                if (result.value) {
+                    if (result.value.length === 4 && !isNaN(result.value)) {
+                        db.classroomPin = result.value;
+                        saveDatabase();
+                        Swal.fire('สำเร็จ! 🎉', `รหัสเข้าห้องเรียนเปลี่ยนเป็น "${result.value}" แล้ว`, 'success');
+                    } else {
+                        Swal.fire('ผิดพลาด', 'กรุณาระบุรหัสผ่านที่เป็นตัวเลข 4 หลักน้า!', 'error');
+                    }
+                }
+            });
+        }
+
+        // RESET ALL LOCALSTORAGE
+        function resetAllDatabase() {
+            playSound('wrong');
+            Swal.fire({
+                title: 'ยืนยันล้างระบบทั้งหมด?',
+                text: "การกระทำนี้จะล้างประวัติผู้เล่น นักเรียน คะแนน ทั้งห้องเรียนของคุณออกทันที!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#FF6680',
+                cancelButtonColor: '#6B7280',
+                confirmButtonText: 'ล้างเลย!',
+                cancelButtonText: 'ยกเลิก'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    localStorage.removeItem('set_coding_db');
+                    db = { classroomPin: "1234", currentUser: null, students: [] };
+                    saveDatabase();
+                    Swal.fire(
+                        'ล้างฐานข้อมูลเสร็จสิ้น!',
+                        'ระบบถูกรีเซ็ตค่าเริ่มต้นห้องเรียนแล้ว',
+                        'success'
+                    ).then(() => {
+                        window.location.reload();
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
